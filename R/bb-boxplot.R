@@ -4,96 +4,128 @@
 ##' @rdname layer
 ##' @param mapping aesthetic mapping
 ##' @param data layer data
+##' @param orientation `"vertical"` (default; `x` groups, `y` values) or
+##'   `"horizontal"` (`x` values, `y` groups).
 ##' @param ... addition parameter for the layer
 ##' @return A modified bbplot object
 ##' @importFrom graphics boxplot
 ##' @export
 ##' @author Guangchuang Yu
-bb_boxplot <- function(mapping = NULL, data = NULL, ...) {
-    build_layer(mapping, data, ..., layer = ly_boxplot)
+bb_boxplot <- function(mapping = NULL, data = NULL, inherit = TRUE,
+                        orientation = c("vertical", "horizontal"), ...) {
+    orientation <- match.arg(orientation)
+    build_layer(mapping, data, inherit = inherit, orientation = orientation,
+                ..., layer = ly_boxplot)
 }
 
-ly_boxplot <- function(plot, mapping = NULL, data = NULL, ...) {
-    data <- bb_data(plot, data)
-    mapping <- bb_mapping(plot, mapping)
+## One value per box, in the order the boxes are drawn.
+##
+## `boxplot()` orders boxes by factor levels (or by sorted values), not by the
+## first appearance of a group in the data, so a per-box aesthetic must be
+## reordered to match. Without this, a mapped line type or colour can land on
+## the wrong box.
+bb_box_values <- function(x, values, n) {
+    x <- rep(x, length.out = n)
+    values <- rep(values, length.out = n)
+    udata <- unique(data.frame(x = x, value = values,
+                               stringsAsFactors = FALSE))
+    if (is.factor(x)) {
+        ord <- order(match(as.character(udata$x), levels(x)))
+    } else if (is.numeric(x)) {
+        ord <- order(udata$x)
+    } else {
+        ord <- order(as.character(udata$x))
+    }
+    udata$value[ord]
+}
 
+ly_boxplot <- function(plot, mapping = NULL, data = NULL, inherit = TRUE, ...) {
+    data <- bb_layer_data(plot, data, mapping)
     params <- list(...)
+    mapping <- bb_layer_aesthetics(plot, mapping, inherit, params)
+    orientation <- params$orientation %||% "vertical"
+    params$orientation <- NULL
+    if (!orientation %in% c("vertical", "horizontal")) {
+        bb_abort("`orientation` in `bb_boxplot()` must be 'vertical' or ",
+                 "'horizontal'.")
+    }
+    ## A constant `fill` names the interior of the bars/boxes; after the
+    ## mapping has been resolved (so the constant also removes a mapped fill),
+    ## it becomes the `col` the base function understands.
+    if (is.null(params$col) && !is.null(params$fill)) {
+        params$col <- params$fill
+        params$fill <- NULL
+    }
+
     if (is.null(params$add)) params$add <- TRUE
     if (is.null(params$axes)) params$axes <- FALSE
-    
+
     ly <- function() {
-        if (is.null(mapping$y)) {
-            # If no y is mapped, check if x is mapped (for single variable boxplot? or should we enforce y?)
-            # ggplot2 uses y for the variable in boxplot usually, or x/y combo.
-            # base boxplot(x) plots x. 
-            # If mapping$x is present and mapping$y is NULL, it's ambiguous.
-            # Let's assume standard ggplot2:
-            # aes(group, value) -> boxplot(value ~ group)
-            # aes(value) -> boxplot(value) ?? In ggplot2 aes(y=value) gives one boxplot.
-            
-            # Let's support:
-            # 1. aes(x, y) -> boxplot(y ~ x)
-            # 2. aes(y) -> boxplot(y)
+        if (identical(orientation, "horizontal")) {
+            value <- if (is.null(mapping$x)) NULL else
+                bb_eval_one(mapping$x, data)
+            group <- if (is.null(mapping$y)) NULL else
+                bb_eval_one(mapping$y, data)
+            value_name <- "x"
+        } else {
+            value <- if (is.null(mapping$y)) NULL else
+                bb_eval_one(mapping$y, data)
+            group <- if (is.null(mapping$x)) NULL else
+                bb_eval_one(mapping$x, data)
+            value_name <- "y"
+        }
+        if (is.null(value)) {
+            return(invisible(NULL))
+        }
+        if (!is.numeric(value)) {
+            bb_abort("`bb_boxplot()` requires a numeric `", value_name,
+                     "` mapping.")
+        }
+        n <- max(length(value), length(group) %||% 0L)
+        ok <- is.finite(rep(value, length.out = n))
+        if (!any(ok)) {
+            bb_warn("`bb_boxplot()` has no finite values to draw; skipped.")
             return(invisible(NULL))
         }
 
-        y <- bb_eval_one(mapping$y, data)
-        
         args <- params
-        
-        if (!is.null(mapping$col)) {
-             col_vec <- bb_col(mapping, data, plot = plot)
-             # simple case: if col maps to the same group as x, it works naturally if we pass a vector
-             # But boxplot(..., col=...) expects one color per group usually.
-             
-             # If mapping$col is same as mapping$x, we can extract unique colors.
-             # This is a bit complex for base boxplot.
-             # Let's pass the full vector if possible, or leave it to user to ensure it matches.
-             # base boxplot col argument: "vector of colors (one for each group)"
-             
-             # For now, let's try passing it directly, but mapped colors are usually per-observation.
-             # We might need to aggregate.
-             
-             if (!is.null(mapping$x)) {
-                 x <- bb_eval_one(mapping$x, data)
-                 # We need to find the color for each level of x.
-                 # Assuming 1:1 mapping between x level and col.
-                 udata <- unique(data.frame(x=as.character(x), col=col_vec))
-                 # Sort by factor level of x if x is factor?
-                 if (is.factor(x)) {
-                     levs <- levels(x)
-                     # Filter udata to only include levels present
-                     udata <- udata[udata$x %in% levs, ]
-                     # This is getting complicated. 
-                     # Simplifying assumption: user passes a palette or single color via ... 
-                     # OR if they map 'col', we rely on base plot behavior? 
-                     # Base plot behavior for `col` in formula interface:
-                     # "if there are fewer colors than boxes, they are recycled."
-                     
-                     # Let's try to infer if we can get a color-per-group.
-                     # If not, ignore mapping$col or pass it as is (which might fail or look wrong).
-                 }
-                 
-                 # Let's pass 'col' into args if it's not in there already?
-                 # Actually, `col` is already in `params` if user set it manually.
-                 # Here we are handling `mapping$col`.
-                 
-                 args$col <- col_vec # This might be wrong if length(col_vec) == nrow(data)
-             } else {
-                 # No x, just y. 
-                 args$col <- unique(col_vec)[1] # Take first color?
-             }
+        value <- rep(value, length.out = n)
+        group <- if (is.null(group)) NULL else rep(group, length.out = n)
+
+        if (!is.null(mapping$col) || !is.null(mapping$fill)) {
+            col_vec <- if (!is.null(mapping$fill)) {
+                bb_fill(mapping, data, plot = plot)
+            } else {
+                bb_col(mapping, data, plot = plot)
+            }
+            col_vec <- bb_aes_subset(col_vec, ok, n)
+            if (!is.null(group)) {
+                args$col <- bb_box_values(group[ok], col_vec, length(col_vec))
+            } else {
+                args$col <- unique(col_vec)[1]
+            }
         }
 
+        if (is.null(params$lty) && !is.null(mapping$lty)) {
+            lty_vec <- bb_aes_subset(bb_lty(mapping, data, plot = plot), ok, n)
+            if (!is.null(group)) {
+                args$lty <- bb_box_values(group[ok], lty_vec, length(lty_vec))
+            } else {
+                args$lty <- unique(lty_vec)[1]
+            }
+        }
 
-        if (!is.null(mapping$x)) {
-            f <- stats::as.formula(paste(rlang::as_label(mapping$y), "~", rlang::as_label(mapping$x)))
-            do.call(graphics::boxplot, c(list(formula = f, data = data), args))
+        horizontal <- identical(orientation, "horizontal")
+        if (!is.null(group)) {
+            fit_data <- data.frame(.value = value[ok], .group = group[ok])
+            do.call(graphics::boxplot,
+                    c(list(formula = .value ~ .group, data = fit_data,
+                           horizontal = horizontal), args))
             return(invisible(NULL))
         }
-
-        do.call(graphics::boxplot, c(list(x = y), args))
+        do.call(graphics::boxplot,
+                c(list(x = value[ok], horizontal = horizontal), args))
     }
-    
+
     add_layer(plot, ly, "boxplot layer")
 }

@@ -1,27 +1,29 @@
 Package: plotbb
-Title: Grammar of Graphics for 'base' Plot
-Version: 0.1.2
-Authors@R: c(
-	   person("Guangchuang", "Yu",     email = "guangchuangyu@gmail.com", role = c("aut", "cre", "cph"), comment = c(ORCID = "0000-0002-6485-8781"))
-     )
-Description: A grammar of graphics framework built on 'base' graphics. It
-  provides a 'bbplot' object and a '+' operator to incrementally compose plots
-  from data, aesthetic mappings and layers, then render them using the base
-  plotting system. The package includes common geometric layers (points, lines,
-  segments, bars, histograms, boxplots and tiles), scales for color and other
-  aesthetics, legends, faceting, themes, and significance annotations.
-Imports: graphics, magrittr, rlang, scales, methods, utils
-Suggests: stats, ape, aplot (>= 0.0.8), dplyr, ggplotify (>= 0.1.0),
-        quarto, knitr, testthat
+Title: Grammar of Graphics on 'base' Graphics
+Version: 1.0.0
+Authors@R: person("Guangchuang", "Yu", email = "guangchuangyu@gmail.com",
+    role = c("aut", "cre", "cph"), comment = c(ORCID = "0000-0002-6485-8781"))
+Description: Implements a grammar of graphics on top of the 'base' graphics
+  system. A 'bbplot' object is built incrementally with a '+' operator from
+  data, aesthetic mappings and layers, then rendered with base graphics, so
+  plotbb layers can be mixed with ordinary base plotting calls. The package
+  provides layers for points, lines, bars, histograms, densities, boxplots,
+  violins, ribbons, smooths, error bars and tiles, together with colour and
+  other aesthetic scales, automatic legends, faceting, themes, coordinate
+  flipping and significance annotations.
+Depends: R (>= 4.1.0)
+Imports: graphics, stats, rlang, scales, methods, utils
+Suggests: ape, aplot (>= 0.0.8), dplyr, ggplotify (>= 0.1.0), quarto,
+        knitr, testthat
 VignetteBuilder: quarto
 ByteCompile: true
 License: Artistic-2.0
 Encoding: UTF-8
-RoxygenNote: 7.3.3
+Config/roxygen2/version: 8.1.1
 NeedsCompilation: no
-Packaged: 2026-05-21 04:50:56 UTC; HUAWEI
+Packaged: 2026-10-18 08:31:24 UTC; wang
 Author: Guangchuang Yu [aut, cre, cph] (ORCID:
     <https://orcid.org/0000-0002-6485-8781>)
 Maintainer: Guangchuang Yu <guangchuangyu@gmail.com>
 Repository: CRAN
-Date/Publication: 2026-05-21 05:00:02 UTC
+Date/Publication: 2026-10-18 11:00:08 UTC

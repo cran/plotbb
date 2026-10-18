@@ -2,25 +2,50 @@
 ##' @param se display confidence interval around smooth? (TRUE by default, see ggplot2)
 ##' @param level level of confidence interval to use (0.95 by default)
 ##' @export
-bb_lm <- function(mapping = NULL, data = NULL, se = TRUE, level = 0.95, ...) {
-    build_layer(mapping, data, se = se, level = level, ...,  layer = ly_lm)
+bb_lm <- function(mapping = NULL, data = NULL, se = TRUE, level = 0.95,
+                  inherit = TRUE, ...) {
+    build_layer(mapping, data, inherit = inherit, se = se, level = level,
+                ...,  layer = ly_lm)
 }
 
 ##' @importFrom graphics segments polygon
 ##' @importFrom graphics par
-ly_lm <- function(plot, mapping = NULL, data = NULL, ...) {
-    data <- bb_data(plot, data)
-    mapping <- bb_mapping(plot, mapping)
+ly_lm <- function(plot, mapping = NULL, data = NULL, inherit = TRUE, ...) {
+    data <- bb_layer_data(plot, data, mapping)
+    params <- list(...)
+    mapping <- bb_layer_aesthetics(plot, mapping, inherit, params)
 
     layer_name <- "linear regression layer"
+    if (is.null(mapping$x) || is.null(mapping$y)) {
+        bb_abort("`bb_lm()` requires both `x` and `y` mappings.")
+    }
     formula <- stats::as.formula(paste(yvar(mapping), '~', xvar(mapping)))
-    params <- list(...)
     se <- params$se %||% TRUE
     level <- params$level %||% 0.95
 
-    if (is.null(mapping$group)) {
+    ## Use the same grouping rule as the other statistical layers: an explicit
+    ## `group` wins, then a mapped `col` or `fill`. A constant colour has
+    ## already been removed from the mapping, so it does not create groups.
+    x_values <- bb_eval_or_fallback(mapping, data, "x", xvar(mapping))
+    grp <- bb_group_values(mapping, data, x_values)
+    if (!is.null(grp) && nrow(data)) {
+        ## A constant group such as `group = 1` is one value for the whole
+        ## layer; recycle it before aligning colours and rows with it.
+        grp <- rep(grp, length.out = nrow(data))
+    }
+    grp_chr <- if (is.null(grp)) NULL else as.character(grp)
+    if (!is.null(grp_chr)) {
+        keep_group <- !is.na(grp_chr)
+        grp_chr <- grp_chr[keep_group]
+        if (!length(grp_chr)) grp_chr <- NULL
+    }
+
+    if (is.null(grp_chr)) {
         d2 <- lm_data(formula, data, se = se, level = level)
-        if (is.null(d2)) return(plot)
+        if (is.null(d2)) {
+            bb_warn("`bb_lm()` could not fit a linear model to the data; skipped.")
+            return(plot)
+        }
         ly <- function() {
             if (se && !is.null(d2$ci)) {
                 ci <- d2$ci
@@ -34,7 +59,12 @@ ly_lm <- function(plot, mapping = NULL, data = NULL, ...) {
             args$level <- NULL
             args$fill <- NULL
             args$alpha <- NULL
-            
+            if (is.null(args$lty) && !is.null(mapping$lty)) {
+                lty_values <- bb_lty(mapping, data, plot = plot)
+                lty_values <- unique(lty_values[!is.na(lty_values)])
+                if (length(lty_values)) args$lty <- lty_values[[1]]
+            }
+
             args$x0 <- d2$x0
             args$y0 <- d2$y0
             args$x1 <- d2$x1
@@ -45,21 +75,35 @@ ly_lm <- function(plot, mapping = NULL, data = NULL, ...) {
         return(plot)
     }
 
-    grp <- eval_mapping(mapping, 'group', data)
-    ugrp <- unique(grp)
+    ## `grp_chr` drops missing group values; a row with no group cannot be
+    ## assigned to a fitted line. `data` is subset by the same filtered vector.
+    data_grouped <- data[!is.na(as.character(grp)), , drop = FALSE]
+    ugrp <- unique(grp_chr)
 
     ly <- function() {
         cols <- NULL
         if (is.null(params$col) && !is.null(mapping$col)) {
             col_vec <- bb_col(mapping, data, plot = plot)
             if (!is.null(col_vec)) {
-                col_map <- tapply(col_vec, as.character(grp), function(z) z[[1]])
-                cols <- unname(col_map[as.character(ugrp)])
+                col_vec <- rep(col_vec, length.out = length(grp))
+                col_vec <- col_vec[!is.na(as.character(grp))]
+                col_map <- tapply(col_vec, grp_chr, function(z) z[[1]])
+                cols <- unname(col_map[ugrp])
+            }
+        }
+        ltypes <- NULL
+        if (is.null(params$lty) && !is.null(mapping$lty)) {
+            lty_vec <- bb_lty(mapping, data, plot = plot)
+            if (!is.null(lty_vec)) {
+                lty_vec <- rep(lty_vec, length.out = length(grp))
+                lty_vec <- lty_vec[!is.na(as.character(grp))]
+                lty_map <- tapply(lty_vec, grp_chr, function(z) z[[1]])
+                ltypes <- unname(lty_map[ugrp])
             }
         }
 
         d2_list <- lapply(ugrp, function(g) {
-            d <- data[grp == g, ]
+            d <- data_grouped[grp_chr == g, , drop = FALSE]
             lm_data(formula, d, se = se, level = level)
         })
         keep <- !vapply(d2_list, is.null, logical(1))
@@ -67,6 +111,7 @@ ly_lm <- function(plot, mapping = NULL, data = NULL, ...) {
         
         d2_list <- d2_list[keep]
         if (!is.null(cols)) cols <- cols[keep]
+        if (!is.null(ltypes)) ltypes <- ltypes[keep]
 
         for (i in seq_along(d2_list)) {
             d2 <- d2_list[[i]]
@@ -91,6 +136,7 @@ ly_lm <- function(plot, mapping = NULL, data = NULL, ...) {
             args$x1 <- d2$x1
             args$y1 <- d2$y1
             args$col <- c_col
+            if (!is.null(ltypes)) args$lty <- ltypes[i]
             
             do.call(graphics::segments, args)
         }

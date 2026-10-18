@@ -11,11 +11,17 @@ bb_legend(
   pch = 19,
   bty = "n",
   outside = FALSE,
+  orientation = c("vertical", "horizontal"),
+  layer = NULL,
+  style = c("auto", "bar"),
+  title_width = NULL,
+  width = 1.4,
   ...
 )
 }
 \arguments{
-\item{position}{legend position passed to \code{graphics::legend}.}
+\item{position}{legend position passed to \code{graphics::legend}, or a
+numeric x position for an outside legend.}
 
 \item{title}{legend title.}
 
@@ -26,6 +32,20 @@ bb_legend(
 \item{bty}{box type passed to \code{graphics::legend}.}
 
 \item{outside}{logical, whether to place the legend outside the plotting area.}
+
+\item{orientation}{orientation of a continuous colour bar,
+\code{"vertical"} or \code{"horizontal"}.}
+
+\item{layer}{optional layer index or name: the legend then describes that
+layer's mapping. The colour scale is still the shared one, so this selects
+the mapping/title, not a separate domain.}
+
+\item{style}{\code{"auto"} or \code{"bar"}; a bar draws a discrete
+col/fill legend as adjacent colour blocks (a discrete gradient).}
+
+\item{title_width}{optional positive integer; wraps a long legend title.}
+
+\item{width}{relative width of an outside legend column (default 1.4).}
 
 \item{...}{additional parameters passed to \code{graphics::legend}.}
 }

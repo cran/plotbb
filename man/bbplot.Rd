@@ -4,12 +4,16 @@
 \alias{bbplot}
 \title{bbplot}
 \usage{
-bbplot(data, mapping = bb_aes())
+bbplot(data, mapping = bb_aes(), auto_legend = TRUE)
 }
 \arguments{
 \item{data}{data}
 
 \item{mapping}{variable mapping}
+
+\item{auto_legend}{if TRUE (the default), mapped aesthetics get outside
+legends automatically; explicit `bb_legend()` components take over the
+aesthetics they name.}
 }
 \value{
 bbplot object
@@ -18,10 +22,22 @@ bbplot object
 bbplot
 }
 \details{
-a proof of concept for grammar of graphics based on base plot.
+a grammar of graphics built on base graphics.
 The bbplot class contains data (input data), mapping (aesthetic mapping),
 layer (a list of plot layers), theme (theme setting) and
 labs (label setting, including title, subtitle, x and y labels).
+
+
+`+` adds components (layers, themes, labels, scales, legends, facets) to a
+single plot and draws them in the order they were added. It does not
+combine two complete plots: arrange several plots with
+\code{aplot::plot_list()} instead.
+
+Every layer inherits the plot \code{data} and \code{mapping} and may
+override them: a local mapping overrides the global mapping aesthetic by
+aesthetic, and \code{inherit = FALSE} opts out of the global mapping
+entirely. Aesthetic constants such as \code{bb_point(col = "tomato")} apply
+to the whole layer and win over a mapped aesthetic.
 }
 \examples{
 library(plotbb)
