@@ -1,6 +1,6 @@
-e3435330682da4e1227b2731e275e24a *DESCRIPTION
-8a974fa90890ecb35500d9f2660c1c43 *NAMESPACE
-2412ac9c96b479a697b491f682aa2bdc *NEWS.md
+5e23443b8cdfa837d096cb72aca468f6 *DESCRIPTION
+d42af22b5c97fd43f6832069b183aa09 *NAMESPACE
+1d851c24139c63a5c1eaf44dae10807c *NEWS.md
 fae9f0b2e87e0037ed8262f80bc23ef0 *R/add-layer.R
 ec036dc149ce87ff3779bcde67a55c85 *R/aes.R
 13a8b5c716ebc579fa3c132b6203f691 *R/as-bbplot.R
@@ -15,7 +15,8 @@ c03902141430f326e80b931ea36008cf *R/bb-density.R
 c06f0630b68276921e859d967f4e79af *R/bb-layer.R
 063ea09f85650cfad4a66b50a4b43f29 *R/bb-line.R
 12442c7cea39942214d6ed026ade555c *R/bb-lm.R
-79e754fa8647e9fd1e080014b7d58727 *R/bb-point.R
+d50597fc8cdab9d0c63c2464587f0a78 *R/bb-point.R
+3f6b461374b71d843681dc6589b29eeb *R/bb-polygon.R
 f1686acb51f408f2a7be7641cbddb572 *R/bb-reference.R
 34601b91559b0a614155d63f22f0c674 *R/bb-ribbon.R
 5b7f183fa157e49ca17b9aa82b6064d0 *R/bb-save.R
@@ -38,11 +39,11 @@ a59c69ec0b31643a23b71d8c26d001d7 *R/scale.R
 7b4b8513c05441da4eca062e4b4c5a30 *R/utilities.R
 ac01d710b81a1fe759b56b658a2de05a *R/validate.R
 031f5b4b3fa05556d0bcba1c84a22d04 *R/zzz.R
-7a326e6b79b8aafb4aed208966586735 *build/vignette.rds
+d6423eff3cbc9b047f3c81af4578bdc0 *build/vignette.rds
 3dfce39741c132a6bc70555338eb872b *inst/WORDLIST
-85d807f9ff5829f65af15da7f92863dd *inst/doc/plotbb.R
-0fbc78c2afad2f7f69b0d0cdfa65cce0 *inst/doc/plotbb.html
-4bbe2ba72bbc7b30d1bd104c2bb47d16 *inst/doc/plotbb.qmd
+26ff736ed68621fd11846ad15c09cb17 *inst/doc/plotbb.R
+e4b8411b075a5cda44e31fcfc5f63fd9 *inst/doc/plotbb.html
+83c337952880c1a0f458f7fb9e74802d *inst/doc/plotbb.qmd
 b5df6fb8d4ddc9b28a08c5bf0507d182 *man/as-bbplot.Rd
 0da04418e60cc92a98567aed6e6c2840 *man/bb-grid.Rd
 c1abcb1ea5c31392a9ebf21ff80b416f *man/bb-scale-aes.Rd
@@ -63,7 +64,7 @@ a227b71e073a4a9e53650ebbee800e9e *man/bb-theme.Rd
 72e607c4e45fe98ca5adb80d99e7de46 *man/bblabs.Rd
 4e6fceb307469ed34d9b4884012990d2 *man/bbplot.Rd
 d53e231109278b41c58632ae5c421be0 *man/bbplot_add.Rd
-5fce961554b3856e7abbec31886c0af7 *man/layer.Rd
+64d05614c2c8184be67f7d3d31d871d9 *man/layer.Rd
 ae3c0f67a9360856a4298c1cf47b6bb5 *man/set_bb_theme.Rd
 64ebf0c4feaf35e04f92427dee193bcc *man/unset_bb_theme.Rd
 b4b2bea99c6e947a0e95758381e44894 *man/with_bb_theme.Rd
@@ -80,8 +81,9 @@ e3fc165054a792688c61897aafa86489 *tests/testthat/test-inputs.R
 ac5f0e5f672f652d0263154ee8a7a175 *tests/testthat/test-layers-0.7.R
 6561555399177313cf8ff55871d263bc *tests/testthat/test-legends-0.8.R
 60475c114b0095c03eb99e93238ed23a *tests/testthat/test-orientation-0.9.R
+846b1667627932bf5084a901d72ed701 *tests/testthat/test-polygon-1.0.R
 2f2e857fb310d41481775643bbd5fba5 *tests/testthat/test-position-0.9.R
 0920651641ed5ea10cb59196c259f686 *tests/testthat/test-registry-0.9.R
 548276f6cea441880c7ad4f395a32926 *tests/testthat/test-scales.R
 12f7c3d6a056dab18f23b5a913d8c765 *tests/testthat/test-state.R
-4bbe2ba72bbc7b30d1bd104c2bb47d16 *vignettes/plotbb.qmd
+83c337952880c1a0f458f7fb9e74802d *vignettes/plotbb.qmd

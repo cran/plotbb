@@ -388,6 +388,22 @@ bbplot(mtcars, bb_aes(mpg, disp)) +
   bb_hline(500, col = "grey50", lty = 2, expand_limits = TRUE)
 
 
+## ----plotbb-polygon-----------------------------------------------------------
+shapes <- data.frame(
+  x = c(0, 1, 1, 0,   0.6, 1.6, 1.6, 0.6),
+  y = c(0, 0, 1, 1,   0.6, 0.6, 1.6, 1.6),
+  g = rep(c("base", "top"), each = 4)
+)
+
+a <- bbplot(shapes, bb_aes(x, y, group = g)) +
+  bb_polygon(fill = "steelblue", col = "grey30", lwd = 1.5)
+b <- bbplot(shapes, bb_aes(x, y, group = g, fill = g)) +
+  bb_polygon(col = "grey30") +
+  bb_scale_fill_manual(c(base = "#1b9e77", top = "#d95f02")) +
+  bb_legend(aesthetic = "fill")
+plot_list(a, b, ncol = 2, tag_levels = "A")
+
+
 ## ----plotbb-tile--------------------------------------------------------------
 df <- expand.grid(x = 1:8, y = 1:6)
 df$value <- with(df, x * y) + rnorm(nrow(df), sd = 3)
